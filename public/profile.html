@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - CineStream</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <a href="/" class="logo">CineStream</a>
+        <div class="nav-links">
+            <a href="#" id="admin-link" style="display: none;">Admin Panel</a>
+            <a href="#" id="logout-btn">Sign Out</a>
+        </div>
+    </header>
+
+    <div class="container wide">
+        <h2>Your Profile</h2>
+        <div id="profile-message" class="message"></div>
+
+        <div class="profile-header">
+            <div class="avatar" id="user-avatar">?</div>
+            <div class="profile-info">
+                <h3 id="display-name">Loading...</h3>
+                <p id="display-email">Loading...</p>
+                <p>Member since: <span id="display-date">Loading...</span></p>
+            </div>
+        </div>
+
+        <form id="update-form">
+            <div class="input-group">
+                <label for="update-name" style="color: #b3b3b3; margin-bottom: 5px; display: block;">Full Name</label>
+                <input type="text" id="update-name" required>
+            </div>
+            <div class="input-group">
+                <label for="update-email" style="color: #b3b3b3; margin-bottom: 5px; display: block;">Email</label>
+                <input type="email" id="update-email" required>
+            </div>
+            <div class="profile-actions">
+                <button type="submit" class="btn">Update Profile</button>
+                <button type="button" id="delete-account-btn" class="btn btn-danger">Delete Account</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+        // Ensure authenticated
+        if (window.appUtils.requireAuth()) {
+            loadProfile();
+        }
+
+        async function loadProfile() {
+            try {
+                const user = await window.appUtils.apiRequest('/profile');
+
+                // Populate profile info
+                document.getElementById('user-avatar').textContent = user.name.charAt(0).toUpperCase();
+                document.getElementById('display-name').textContent = user.name;
+                document.getElementById('display-email').textContent = user.email;
+                document.getElementById('display-date').textContent = user.createdDate;
+
+                // Populate form fields
+                document.getElementById('update-name').value = user.name;
+                document.getElementById('update-email').value = user.email;
+
+                // Show admin link if ADMIN role
+                if (user.role === 'ADMIN') {
+                    const adminLink = document.getElementById('admin-link');
+                    adminLink.href = '/admin.html';
+                    adminLink.style.display = 'inline-block';
+                }
+            } catch (error) {
+                window.appUtils.showMessage('profile-message', 'Failed to load profile. Please login again.', true);
+                setTimeout(() => window.appUtils.logout(), 2000);
+            }
+        }
+
+        // Update profile
+        document.getElementById('update-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('update-name').value;
+            const email = document.getElementById('update-email').value;
+
+            try {
+                const response = await window.appUtils.apiRequest('/update', 'PUT', { name, email });
+
+                window.appUtils.showMessage('profile-message', response.message, false);
+
+                // Update display
+                document.getElementById('user-avatar').textContent = response.user.name.charAt(0).toUpperCase();
+                document.getElementById('display-name').textContent = response.user.name;
+                document.getElementById('display-email').textContent = response.user.email;
+
+                // Update JWT token data if necessary (usually requires new token from server, but we kept it simple)
+                // In a robust app, the /update endpoint might return a new token.
+            } catch (error) {
+                window.appUtils.showMessage('profile-message', error.message, true);
+            }
+        });
+
+        // Delete account
+        document.getElementById('delete-account-btn').addEventListener('click', async () => {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                try {
+                    await window.appUtils.apiRequest('/delete', 'DELETE');
+                    window.appUtils.removeToken();
+                    alert('Account deleted successfully.');
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    window.appUtils.showMessage('profile-message', error.message, true);
+                }
+            }
+        });
+
+        // Logout
+        document.getElementById('logout-btn').addEventListener('click', (e) => {
+            e.preventDefault();
+            window.appUtils.logout();
+        });
+    </script>
+</body>
+</html>

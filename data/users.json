@@ -1,0 +1,42 @@
+[
+  {
+    "id": "U000",
+    "name": "Admin User",
+    "email": "admin@cinestream.com",
+    "password": "YWRtaW4xMjM=",
+    "role": "ADMIN",
+    "createdDate": "2026-01-01"
+  },
+  {
+    "id": "U001",
+    "name": "John Perera",
+    "email": "john@gmail.com",
+    "password": "cGFzc3dvcmQxMjM=",
+    "role": "REGULAR",
+    "createdDate": "2026-01-01"
+  },
+  {
+    "id": "U002",
+    "name": "Test Playwright User",
+    "email": "testplaywright@cinestream.com",
+    "password": "cGFzc3dvcmQxMjM=",
+    "role": "REGULAR",
+    "createdDate": "2026-06-20"
+  },
+  {
+    "id": "U003",
+    "name": "Test Playwright User 2",
+    "email": "testplaywright2@cinestream.com",
+    "password": "cGFzc3dvcmQxMjM=",
+    "role": "REGULAR",
+    "createdDate": "2026-06-20"
+  },
+  {
+    "id": "U004",
+    "name": "Test Playwright User 3",
+    "email": "testplaywright3@cinestream.com",
+    "password": "cGFzc3dvcmQxMjM=",
+    "role": "REGULAR",
+    "createdDate": "2026-06-20"
+  }
+]
